@@ -1,0 +1,51 @@
+/* Storage: decks, My Team, evolve bar: js/storage.js */
+.evbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:flex;align-items:flex-start;justify-content:space-between;gap:6px;background:var(--bg);padding:6px 0 4px;margin:-6px 0 4px}.evbar>div{display:flex;flex:none}.evbar button{padding:8px 10px;font-size:14px}.evbar .evc{margin:4px 0 0 auto;text-align:right;line-height:1.15;padding:4px 10px;font-size:13px}
+/* ===== Decks and Edit deck (2378x1080 canvas, scaled by dkfit()); the Edit screen itself lives in a shadow root and uses storage_edit.css ===== */
+#dk *{box-sizing:border-box}
+#dkin{position:absolute;left:0;top:0;width:2378px;height:1080px;transform-origin:0 0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;background:#000;overflow:visible;font-family:Ubuntu,system-ui,sans-serif}
+#dkbg{background-color:#0f3a8f}
+/* shared background and message bar */
+#dkbg{position:absolute;left:0;top:-60px;width:2378px;height:1045px;background:#0f3a8f;overflow:hidden}
+/* static black bars cover the ends of #dkbg: the moving background is only ever cut by these (they do not animate), so the edges above the message bar and at the top of the screen stay still */
+#dkin .dsbt,#dkin .dsbb{position:absolute;left:0;width:2378px;background:#000;pointer-events:none}
+#dkin .dsbt{top:-60px;height:60px;z-index:5}
+#dkin .dsbb{top:897px;height:88px;z-index:1}
+#dkbg:before{content:"";position:absolute;left:0;top:0;width:100%;height:calc(100% + 378.4px);background:var(--bgt) 0 60px/2378px 378.4px repeat;animation:bgup 7s linear infinite;animation-delay:var(--bgd,0s);will-change:transform;backface-visibility:hidden}
+@keyframes bgup{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-378.4px,0)}}
+#dkbg:after{content:"";position:absolute;left:0;right:0;top:60px;height:897px;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,20,.55) 100%)}
+#dkmsg{position:absolute;z-index:4;left:0;top:957px;width:2378px;height:123px;border-radius:28px 28px 0 0;background:#ffdcdc;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 40px;font-weight:500;font-size:54px;color:#111}
+/* type icon + Out: one column on the right of the slot, centred above the level plate (icon over Out, black Out, nothing overlaps) */
+#dkin .dsl .dsr{position:absolute;right:22px;top:0;height:144px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+#dkin .dsl .dsr .dty{position:static;transform:none;width:72px;height:auto;max-height:56px;object-fit:contain;display:block}
+#dkin .dsl .dsr .dout{position:static;font:600 36px/1 Fredoka,Ubuntu,system-ui,sans-serif;color:#000;-webkit-text-stroke:0;paint-order:normal}
+/* level plate on the deck list = the Edit screen plate (lv2), the battle.css .lv2 sizes x2.457 for the 2378x1080 canvas */
+#dkin .dsl>.lv2{position:absolute;left:14px;bottom:4px;margin:0;width:221px;height:54px;background:#000;border-radius:27px;padding:7px;display:flex;align-items:center}
+#dkin .dsl>.lv2 svg{flex:none;width:118px;height:39px;display:block;overflow:visible}
+#dkin .dsl>.lv2 b{flex:1;text-align:center;color:#fff;font-size:37px;font-weight:600;line-height:1;padding:0 12px 0 5px;white-space:nowrap;font-family:Fredoka,Ubuntu,system-ui,sans-serif}
+#dkfb svg{pointer-events:none;overflow:visible}#dkfb .sb{pointer-events:auto;cursor:pointer}#dkfb .sb.dis{pointer-events:none}#dkfb .sb.yl>path:first-of-type{fill:#ffe21f!important}
+#dkfb,#dkfb *{-webkit-tap-highlight-color:transparent}#dkfb .sb:focus,#dkfb .sb:focus-visible{outline:none}
+/* ===== DECK LIST ===== */
+#dklist{position:absolute;left:380px;top:0;width:1590px;height:897px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;padding:52px 0 242px}
+#dkin .dstp{position:absolute;left:0;top:845px;width:2378px;height:27px;background:#000;z-index:2;pointer-events:none}
+#dklist::-webkit-scrollbar{display:none}
+#dkin .dr{position:relative;height:232px;margin:0 0 16px}
+#dkin .dtab{position:absolute;left:70px;top:0;width:120px;height:232px;border:7px solid #000;border-radius:30px;background:linear-gradient(#5ff3ff,#33b4f5);box-shadow:inset 0 0 0 3px #fff;text-align:center;color:#000;font-weight:700}
+#dkin .dtab small{display:block;font-size:38px;line-height:1;margin-top:24px;font-weight:700;-webkit-text-stroke:.4px #000}
+#dkin .dtab b{display:block;font-size:140px;line-height:140px;margin-top:-11px;font-weight:700}
+#dkin .dcard{position:absolute;left:202px;top:0;width:1360px;height:232px;border:8px solid #000;border-radius:38px;background:linear-gradient(#08c6ff,#b7fdff);box-shadow:inset 0 0 0 4px #fff;display:flex;padding:16px 18px;cursor:pointer}
+#dkin .dr.sel .dcard{background:linear-gradient(#fff700,#ffe14d)}
+#dkin .dsl{position:relative;flex:1;height:190px;margin-right:14px;border-radius:26px}
+#dkin .dsl:last-child{margin-right:0}
+#dkin .dsl.e{background:#14a8ff;box-shadow:inset 0 0 0 4px #7fe3ff}
+#dkin .dr.sel .dsl.e{background:#7cc78f;box-shadow:inset 0 0 0 4px #a9e2b4}
+#dkin .dsl.f+.dsl.f:before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:3px;background:#06395f;opacity:.75}
+#dkin .dsl .dh{position:absolute;left:14px;top:2px;width:150px;height:124px;object-fit:contain}
+#dkin .dsl .dty{position:absolute;left:166px;top:69px;transform:translateY(-50%);width:66px}
+#dkin .dout{position:absolute;right:6px;bottom:64px;font-weight:700;font-size:30px;color:#fff;-webkit-text-stroke:6px #000;paint-order:stroke fill}
+#dkin .dact{position:absolute;left:0;top:2px;width:63px;height:224px;border:8px solid #000;border-radius:20px;background:#ffff00;display:flex;align-items:center;justify-content:center}
+#dkin .dact span{transform:rotate(-90deg);white-space:nowrap;font-weight:500;font-size:36px;line-height:1;color:#000;-webkit-text-stroke:.9px #000}
+#dkin .lvp{position:absolute;left:22px;bottom:4px;height:50px;display:flex;border:4px solid #000;border-radius:14px;overflow:hidden;color:#fff;font-weight:700}
+#dkin .lvp i{font-style:normal;display:flex;align-items:center;padding:0 12px 0 10px;font-size:26px;color:#a63f00;letter-spacing:.02em;text-shadow:0 0 3px rgba(255,255,255,.55);background-size:cover}
+#dkin .lvp u{text-decoration:none;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;background:#000;font-size:34px;min-width:60px}
+#dksb{position:absolute;left:1992px;top:50px;width:16px;height:780px;border-radius:8px;background:rgba(0,0,10,.55);border:3px solid #021a4a}
+#dkth{position:absolute;left:-3px;top:0;width:16px;border-radius:8px;background:#fff;border:3px solid #021a4a;box-sizing:content-box}

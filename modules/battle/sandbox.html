@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Battle module sandbox</title>
+<base href="../../">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Ubuntu:wght@700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0e1b2b;color:#eaf2fa;font:500 15px Fredoka,system-ui,sans-serif}
+#panel{width:min(440px,92vw);background:#16283c;border-radius:14px;padding:18px 20px}
+h1{margin:0 0 4px;font-size:20px}p{margin:0 0 14px;opacity:.7;font-size:13px}
+label{display:block;margin:10px 0 4px;font-size:13px;opacity:.85}
+select,input{width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #38506b;background:#0e1b2b;color:inherit;font:inherit}
+.r{display:flex;gap:10px}.r>div{flex:1}
+button{margin-top:16px;width:100%;padding:11px;border:0;border-radius:10px;background:#35e035;color:#000;font:600 16px Fredoka,sans-serif;cursor:pointer}
+small{display:block;margin-top:10px;opacity:.6}
+</style></head><body>
+<div id="panel">
+<h1>Battle module sandbox</h1>
+<p>Runs the battle screen (modules/battle/battle.js + battle.css) on its own, with the real engine. No game page needed.</p>
+<label>Wild Morty</label><select id="en"></select>
+<div class="r"><div><label>Wild Morty level</label><input id="el" type="number" min="1" max="100" value="50"></div><div><label>Your team level</label><input id="tl" type="number" min="1" max="100" value="50"></div></div>
+<label>Your team (slot 1 = the Morty that starts the fight)</label><div id="tms"></div>
+<button id="go">Start fight</button>
+<small>URL shortcuts: ?enemy=12&amp;el=50&amp;tl=50&amp;team=0,1,2,3,4&amp;dim=0..3&amp;bg=0..3&amp;auto=1</small>
+</div>
+<script src="shared/AttackInfo.js"></script><script src="shared/MortyInfo.js"></script><script src="shared/data.js"></script><script src="shared/engine.js"></script><script src="modules/battle/battle.js"></script>
+<script>
+const $=s=>document.querySelector(s),Q=new URLSearchParams(location.search);
+$("#en").innerHTML=`<option value="-1">Random</option>`+SP.map((m,i)=>`<option value="${i}">${i} · ${m.n}</option>`).join("");
+if(Q.get("enemy"))$("#en").value=Q.get("enemy");if(Q.get("el"))$("#el").value=Q.get("el");if(Q.get("tl"))$("#tl").value=Q.get("tl");/* team picker: 5 slots, slot 1 is the lead; ?team=0,1,2,3,4 still pre-fills it */
+{let o=`<option value="-1">Random</option>`+SP.map((m,i)=>`<option value="${i}">${i} · ${m.n}</option>`).join(""),pre=(Q.get("team")||"").split(",").map(x=>x.trim());
+ $("#tms").innerHTML=[0,1,2,3,4].map(i=>`<select id="t${i}" title="slot ${i+1}">${o}</select>`).join("");
+ [0,1,2,3,4].forEach(i=>{if(pre[i]!==undefined&&pre[i]!==""&&+pre[i]>=0&&+pre[i]<SP.length)$("#t"+i).value=pre[i]})}
+/* this is exactly the contract the game page uses: BTL.open({G, B, save, done}) */
+function start(){
+ let tl=+$("#tl").value||50,el=+$("#el").value||50,ids=[0,1,2,3,4].map(i=>+$("#t"+i).value).map(v=>v<0?rnd(0,SP.length-1):v);
+ let e=+$("#en").value;if(e<0)e=rnd(0,SP.length-1);
+ const G={mons:ids.map(i=>{let m=mk(i,tl);m.iv=[16,16,16,16];m.hp=st(m,0);m.xp=Math.floor(xpn(m.l)*.99);/* test: XP bar at 99%, so the first won fight shows the level-up animation */return m}),box:[],dim:+(Q.get("dim")||0),c:0,sk:0,it:{chip:5,potion:5,great:3,sens:2,pure:1,seed:0},pl:{l:30,xp:0}};
+ let w=mk(e,el);w.hp=st(w,0);
+ const B={e:w,over:0,n:0,spot:null};
+ $("#panel").style.display="none";
+ BTL.open({G,B,bg:Q.get("bg")===null?undefined:+Q.get("bg"),save(){},done(){$("#panel").style.display="";if(window.parent!==window||Q.get("auto"))console.log("battle finished",{won:!!B.won,caught:!!B.caught})}});
+}
+$("#go").onclick=start;if(Q.get("auto"))start();
+</script></body></html>

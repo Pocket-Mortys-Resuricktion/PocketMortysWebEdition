@@ -1,0 +1,16 @@
+/* Mortys & Attacks and move cards: js/mba.js */
+.mvb{display:block;width:100%;text-align:left;margin:6px 0 0}
+.mvx{background:var(--mc);color:#fff;border:3px solid var(--mc);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mc-dmg{--mc:#c2540a}.mc-buff{--mc:#2563eb}.mc-debuff{--mc:#8b3fd9}.mc-cus{--mc:#f2c230}.mvx.mc-cus,#mdet.mc-cus{color:#1b2340}
+.sq{width:100%;box-sizing:border-box;font:inherit;padding:11px 14px;margin:6px 0 4px;min-height:44px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--fg)}
+.mleg i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--mc);margin:0 3px 0 8px;vertical-align:-1px}.mleg i:first-child{margin-left:0}
+#mdet{position:fixed;left:50%;top:10%;transform:translateX(-50%);width:min(92vw,420px);z-index:50;pointer-events:none;background:var(--mc);color:#fff;border:3px solid var(--mc);border-radius:14px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.45);line-height:1.4;font-size:15px}
+#mdet b{font-size:17px}
+button.mbf,select.mbs{font:inherit;font-size:14px;font-weight:600;padding:4px 12px;margin:3px 4px 3px 0;min-height:0;border:2px solid #000;border-radius:16px;background:var(--card);color:var(--fg)}
+button.mbf.on{background:linear-gradient(#fff27a,#ffcf1f)}
+.mbt{display:flex;gap:8px}.mbt button{flex:1}.mbt button.s.on{background:linear-gradient(#fff27a,#ffcf1f);text-shadow:1px 2px 0 rgba(120,80,0,.45)}
+.mvx small{color:inherit;opacity:.85}.mbd{padding-top:6px}.mbd>small{display:block;color:var(--mut);margin:2px 0}.mbl{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0}.mbl input{flex:1}
+.mvx.mvo{opacity:.4}.alr .mdx{margin:4px 0 0;line-height:1.4;font-size:15px}.alr .mdx b{font-size:17px}
+.ti{height:1.2em;width:auto;vertical-align:-.25em;margin:0 1px}.bi{width:14px;height:14px;vertical-align:-2px;margin:0 1px}.msp{position:absolute;transform:translate(-50%,-50%);width:min(5.525%,47.6px);padding:0;margin:0;min-height:0;background:none;border:0;border-radius:0;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}.msp img{width:100%;height:auto;display:block}.msp .big{font-size:34.0px}
+
+.mbsum{margin-left:auto;align-self:center;padding-left:8px;font-size:1.1em;white-space:nowrap}
