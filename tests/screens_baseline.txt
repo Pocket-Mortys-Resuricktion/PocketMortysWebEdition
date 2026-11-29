@@ -1,0 +1,55 @@
+--- mons: true
+menu                               1f3ba31410 len   6662 walk block bt none
+items                              38cb634b95 len   1188 walk none bt none
+nothing                            1d69f4b480 len   6662 walk block bt none
+avatars                            1fee21c66f len    225 walk none bt none
+shop                               10bafe8790 len   2881 walk none bt none
+myteam                             fc0e722a43 len   4248 walk none bt none
+storage                            dfcf80346a len   6569 walk none bt none
+storage(SEL=0)                     dfcf80346a len   6569 walk none bt none
+lab                                dfac38b13c len   4986 walk none bt none
+lab(1)                             dfac38b13c len   4986 walk none bt none
+portal                             566eba04db len    404 walk none bt none
+heal                               873140e5ab len    621 walk none bt none
+title                              22eaf735f4 len   1647 walk none bt none
+signup                             20e86ce31f len   3444 walk none bt none
+settings                           41df472873 len    273 walk none bt none
+mba                                f8cf4a8f9e len 672342 walk none bt none
+shopfront                          7638f74bca len   1834 walk none bt none
+stohub                             2e4b4eecde len   1833 walk none bt none
+decks                              7e3f136e47 len  13634 walk none bt none
+nonexistent                        3455d68232 len   6662 walk block bt none
+lab LBP=2                          742c386bc3 len   2379 walk none bt none
+shop pick chip                     4eec88e710 len   2956 walk none bt none
+storage evolve                     a0cae13b0d len   1207 walk none bt none
+menu + device panel                2f603bff32 len   8042 walk block bt none
+myteam                             fc0e722a43 len   4248 walk none bt none
+menu with N                        ec67437002 len   8072 walk block bt none
+--- mons: false
+menu                               2399a8d9ac len    250 walk none bt none
+items                              2399a8d9ac len    250 walk none bt none
+nothing                            2399a8d9ac len    250 walk none bt none
+avatars                            2399a8d9ac len    250 walk none bt none
+shop                               2399a8d9ac len    250 walk none bt none
+myteam                             2399a8d9ac len    250 walk none bt none
+storage                            2399a8d9ac len    250 walk none bt none
+storage(SEL=0)                     2399a8d9ac len    250 walk none bt none
+lab                                dfac38b13c len   4986 walk none bt none
+lab(1)                             dfac38b13c len   4986 walk none bt none
+portal                             2399a8d9ac len    250 walk none bt none
+heal                               873140e5ab len    621 walk none bt none
+title                              22eaf735f4 len   1647 walk none bt none
+signup                             20e86ce31f len   3444 walk none bt none
+settings                           41df472873 len    273 walk none bt none
+mba                                f8cf4a8f9e len 672342 walk none bt none
+shopfront                          7638f74bca len   1834 walk none bt none
+stohub                             2e4b4eecde len   1833 walk none bt none
+decks                              a2b1b766db len   7674 walk none bt none
+nonexistent                        2399a8d9ac len    250 walk none bt none
+lab LBP=2                          2399a8d9ac len    250 walk none bt none
+shop pick chip                     2399a8d9ac len    250 walk none bt none
+storage evolve                     2399a8d9ac len    250 walk none bt none
+menu + device panel                2399a8d9ac len    250 walk none bt none
+myteam                             2399a8d9ac len    250 walk none bt none
+menu with N                        2399a8d9ac len    250 walk none bt none
+errors: none

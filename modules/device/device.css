@@ -1,0 +1,12 @@
+/* Device panel (red trapezoid): js/device.js */
+.dvo{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;line-height:normal}
+.dvp{position:relative;width:min(92cqw,calc(92cqh*1203/752));aspect-ratio:1203/752;container-type:inline-size;animation:dvin .18s ease-out}
+@keyframes dvin{from{transform:scale(.9);opacity:0}}
+.dvbg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
+.dvb,.dvh{position:absolute;padding:0;margin:0;min-height:0;border:0;background:none;cursor:pointer;box-shadow:none;-webkit-tap-highlight-color:transparent}
+.dvb:hover,.dvb:active,.dvb:focus{background:none}.dvb img{width:100%;display:block;transition:transform .08s,filter .08s}.dvb:active img,.dvb.fl img{transform:scale(.95)}.dvb:hover img{filter:brightness(1.1)}
+.dvh{border-radius:10px}.dvh:active{background:rgba(255,255,255,.3)}
+.dvt{border-radius:0;clip-path:polygon(99.5% 40.1%,98.9% 68.7%,96.5% 74.3%,86.8% 82.2%,81.3% 84.9%,75.3% 87.0%,29.5% 98.2%,23.3% 99.1%,17.1% 99.1%,14.2% 98.7%,6.9% 95.5%,2.2% 90.1%,1.2% 82.9%,1.2% 18.7%,2.0% 12.0%,3.5% 7.3%,5.1% 5.6%,14.7% 1.4%,17.4% 0.7%,23.5% 0.7%,70.7% 11.7%,79.0% 14.1%,85.0% 16.4%,92.6% 21.7%,94.8% 24.2%,98.9% 30.7%)}
+.dvt:active{background:none}.dvt img{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;pointer-events:none}.dvt:active img,.dvt.fl img{opacity:1}
+.dvhi{position:absolute;left:25.77%;right:21.86%;top:9.57%;height:6.91%;display:flex;align-items:center;justify-content:center;color:#fff;font:500 2.6cqw/1 Fredoka,system-ui,sans-serif;pointer-events:none;white-space:nowrap;overflow:hidden}
+.dvm{position:absolute;left:20.70%;top:16.62%;width:63.01%;height:63.70%;background:#0b4062;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:3.4cqw;text-shadow:0 2px 0 #000;font-family:Fredoka,'Baloo 2','Trebuchet MS',system-ui,sans-serif}

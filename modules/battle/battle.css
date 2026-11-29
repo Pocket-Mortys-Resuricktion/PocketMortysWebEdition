@@ -1,0 +1,2289 @@
+/* ===== battle.css: styles of the battle screen (taken from the battle simulation). Loaded INSIDE the shadow root created by battle.js,
+   so nothing here touches the game page and nothing of the page touches the battle screen. ===== */
+:host {
+    --bg:#e6eef6;
+    --fg:#10202f;
+    --card:#fff
+}
+@media (prefers-color-scheme:dark) {
+    :host {
+        --bg:#0e1b2b;
+        --fg:#eaf2fa;
+        --card:#16283c
+    }
+}
+* {
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none
+}
+#root {
+    position:absolute;
+    left:0;
+    top:0;
+    right:0;
+    bottom:0;
+    margin:0;
+    background:var(--bg);
+    color:var(--fg);
+    font:500 14px Fredoka,'Trebuchet MS',system-ui,sans-serif;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    overflow:hidden;
+    touch-action:manipulation
+}
+#wrap {
+    position:relative
+}
+#stg {
+    position:absolute;
+    left:0;
+    top:0;
+    width:968px;
+    height:440px;
+    transform-origin:0 0;
+    background:#000;
+    overflow:hidden;
+    border-radius:10px;
+    font-weight:600;
+    color:#000
+}
+#bg {
+    position:absolute;
+    left:0;
+    top:0;
+    width:968px;
+    height:400px;
+    overflow:hidden;
+    background:linear-gradient(180deg,#ffd9a0 0,#ffb46a 22%,#ffd9a2 30%,#9ed8b6 42%,#79c6a6 54%,#ffc88c 64%,#ffa65e 78%,#ffe3ac 100%)
+}
+#bg i {
+    position:absolute;
+    left:0;
+    right:0;
+    background-repeat:repeat-x;
+    animation:mv linear infinite
+}
+@keyframes mv {
+    to {
+        background-position-x:-1400px
+    }
+}
+/* arena background pictures (see setBg() in battle.js): thin strips, each a row of 4 tiles (normal / mirrored) sliding to the right; one period = 2 tiles = 1936 px */
+#bg .sp {
+    position:absolute;
+    left:0;
+    width:968px;
+    overflow:hidden
+}
+#bg .sp>div {
+    display:flex;
+    width:3872px;
+    height:100%;
+    will-change:transform;
+    animation:bgs linear infinite
+}
+#bg .sp b {
+    display:block;
+    flex:0 0 968px;
+    height:400px;
+    background-size:968px 400px;
+    background-repeat:no-repeat
+}
+#bg .sp b.f {
+    transform:scaleX(-1)
+}
+@keyframes bgs {
+    from {
+        transform:translateX(-1936px)
+    }
+    to {
+        transform:translateX(0)
+    }
+}
+#msg {
+    position:absolute;
+    left:10px;
+    right:10px;
+    top:390px;
+    bottom:0;
+    padding-bottom:4px;
+    background:#ffd8d2;
+    border:3px solid #000;
+    border-radius:8px 8px 0 0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:21px;
+    text-align:center;
+    line-height:1
+}
+.spr {
+    position:absolute;
+    bottom:42px;
+    transition:transform .3s ease-out,opacity .5s
+}
+/* Battle icons, measured from the recording (stage 968x440, 1 icon pixel = 1 stage pixel). Every icon is centred on x and anchored by its BOTTOM edge:
+   enemy (front icon): centre x 747, bottom y 385; player (back icon): centre x 225, bottom y 492 (the lower part hides behind the ground bar #gr). Per-icon tweaks: BSZ in the page script. */
+.spr img {
+    position:absolute;
+    display:block;
+    max-width:none;
+    transform:translateX(-50%);
+    filter:saturate(1.3) contrast(1.12)
+}
+/* front/back battle icons: slightly stronger colours (no outline) */
+#es {
+    right:40px;
+    height:290px;
+    width:260px
+}
+#ps {
+    left:50px;
+    height:250px;
+    width:200px;
+    bottom:30px
+}
+#es img {
+    left:79px;
+    bottom:13px
+}
+#ps img {
+    left:175px;
+    bottom:-82px
+}
+.spr img.fb {
+    height:315px;
+    width:auto
+}
+#ps img.fb {
+    transform:translateX(-50%) scaleX(-1)
+}
+/* fallback: the small portrait, for Mortys that have no battle icons yet */
+/* ground: solid black band from y 348 down, drawn OVER the icons, so nothing of an icon shows below the black outline (the game has a thin stripe at y 348-357 and a visible gap down to y 368; for that look use: background:linear-gradient(#000 0 9px,transparent 9px 20px,#000 20px)) */
+#sc {
+    position:absolute;
+    left:0;
+    top:0;
+    width:968px;
+    height:440px;
+    clip-path:inset(0 0 92px 0)
+}
+/* icon layer: everything below y 348 is cut off, whatever the animation does */
+#gr {
+    position:absolute;
+    left:0;
+    top:348px;
+    width:968px;
+    height:92px;
+    pointer-events:none;
+    background:#000
+}
+/* ===== Buff effect: light-blue column of light (measured from the recording 8793.mp4: ~172 px wide on the 968x440 stage, full battle height, ~1.45 s) ===== */
+.bf {
+    position:absolute;
+    top:0;
+    width:172px;
+    height:348px;
+    pointer-events:none;
+    overflow:visible;
+    animation:bfa calc(1.45s*var(--k,2)) linear forwards
+}
+@keyframes bfa {
+    0% {
+        opacity:0
+    }
+    7% {
+        opacity:.25
+    }
+    24% {
+        opacity:1
+    }
+    83% {
+        opacity:1
+    }
+    100% {
+        opacity:0
+    }
+}
+.bf .col {
+    position:absolute;
+    inset:0;
+    transform-origin:50% 100%;
+    animation:bfc calc(1.45s*var(--k,2)) ease-out forwards;
+    background:linear-gradient(180deg,rgba(255,255,255,.98) 0,rgba(255,255,255,.7) 30%,rgba(255,255,255,.15) 68%,rgba(255,255,255,0) 100%),linear-gradient(90deg,rgba(60,240,255,.95) 0,rgba(170,252,255,.7) 13%,rgba(238,255,255,.6) 50%,rgba(170,252,255,.7) 87%,rgba(60,240,255,.95) 100%);
+    box-shadow:0 0 16px 6px rgba(70,240,255,.65)
+}
+@keyframes bfc {
+    0% {
+        transform:scaleX(.45)
+    }
+    24% {
+        transform:scaleX(1)
+    }
+    100% {
+        transform:scaleX(1)
+    }
+}
+.bf .sk {
+    position:absolute;
+    left:-6px;
+    right:-6px;
+    top:0;
+    height:78px;
+    opacity:0;
+    background:linear-gradient(180deg,rgba(255,255,255,1) 0,rgba(255,255,255,1) 11%,rgba(150,252,255,.65) 26%,rgba(90,245,255,.28) 60%,rgba(90,245,255,0) 100%);
+    will-change:transform,opacity;
+    animation:bfs .52s linear infinite
+}
+/* streak: a bright bar with a fading trail below it, so it clearly reads as a streak racing UP along the Morty; one pass = .52 s (NOT scaled by --k) */
+@keyframes bfs {
+    0% {
+        transform:translate3d(0,380px,0) rotate(-9deg);
+        opacity:0
+    }
+    8% {
+        opacity:1
+    }
+    88% {
+        opacity:1
+    }
+    100% {
+        transform:translate3d(0,-90px,0) rotate(-9deg);
+        opacity:0
+    }
+}
+.bf .bb {
+    position:absolute;
+    border-radius:50%;
+    border:3px solid #3ff0ff;
+    opacity:0;
+    background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.95) 0 9%,rgba(255,255,255,.4) 28%,rgba(190,250,255,.28) 70%,rgba(190,250,255,.15));
+    animation:bfb calc(.75s*var(--k,2)) ease-out forwards
+}
+@keyframes bfb {
+    0% {
+        opacity:0;
+        transform:scale(.3) translateY(10px)
+    }
+    25% {
+        opacity:1;
+        transform:scale(1.08) translateY(0)
+    }
+    100% {
+        opacity:.95;
+        transform:scale(1) translateY(-26px)
+    }
+}
+.bf .pl {
+    position:absolute;
+    width:9px;
+    height:26px;
+    box-sizing:border-box;
+    border:2.5px solid #2fe6ff;
+    border-radius:7px;
+    background:rgba(80,230,240,.28);
+    opacity:0;
+    animation:bfb calc(.75s*var(--k,2)) ease-out forwards
+}
+.bf .rg {
+    position:absolute;
+    border-radius:50%;
+    border:3px solid #3ff0ff;
+    opacity:0;
+    animation:bfb calc(.64s*var(--k,2)) ease-out forwards
+}
+.bf .sp {
+    position:absolute;
+    width:30px;
+    height:30px;
+    margin:-15px 0 0 -15px;
+    opacity:0;
+    animation:bfp calc(.26s*var(--k,2)) ease-in-out infinite
+}
+.bf .sp:before,.bf .sp:after {
+    content:"";
+    position:absolute;
+    background:#fff;
+    box-shadow:0 0 6px 2px rgba(255,255,255,.85)
+}
+.bf .sp:before {
+    left:14px;
+    top:0;
+    width:2px;
+    height:30px
+}
+.bf .sp:after {
+    left:0;
+    top:14px;
+    width:30px;
+    height:2px
+}
+@keyframes bfp {
+    0% {
+        opacity:0;
+        transform:scale(.2)
+    }
+    45% {
+        opacity:1;
+        transform:scale(1)
+    }
+    100% {
+        opacity:0;
+        transform:scale(.4)
+    }
+}
+.bf svg.cl {
+    position:absolute;
+    overflow:visible;
+    opacity:0;
+    animation:bfb calc(.75s*var(--k,2)) ease-out forwards
+}
+/* ===== Debuff effect: dark navy ink smoke over the debuffed Morty (measured from the recording 8795.mp4: ~340 px wide wash reaching toward the screen edge, dense at the top, drifting DOWN, ~1.5 s) ===== */
+/* Paralyze effect: box placed over the paralyzed Morty by paralyzeFx() (left/top/width/height are set in JS). Without position:absolute the box lands in the top-left corner of the scene. */
+.pz {
+    position:absolute;
+    pointer-events:none;
+    overflow:visible
+}
+/* Poison effect: box placed over the poisoned Morty (with extra room above for the smoke) by poisonFx(); the bubbles, marks and smoke inside are added and animated in JS. */
+.pn {
+    position:absolute;
+    pointer-events:none;
+    overflow:visible
+}
+.pz .pzb {
+    position:absolute;
+    left:0;
+    top:0;
+    overflow:visible;
+    display:block
+}
+.df {
+    position:absolute;
+    top:0;
+    width:340px;
+    height:348px;
+    pointer-events:none;
+    overflow:visible;
+    animation:bfa calc(1.5s*var(--k,2)) linear forwards
+}
+.df .wash {
+    position:absolute;
+    inset:0;
+    background:linear-gradient(90deg,rgba(20,20,130,0) 0,rgba(24,24,140,.72) 22%,rgba(28,28,152,.92) 55%,rgba(22,22,134,.92) 100%);
+    -webkit-mask-image:linear-gradient(180deg,#000 0,#000 42%,rgba(0,0,0,.6) 76%,transparent 100%);
+    mask-image:linear-gradient(180deg,#000 0,#000 42%,rgba(0,0,0,.6) 76%,transparent 100%)
+}
+.df.m .wash {
+    background:linear-gradient(270deg,rgba(20,20,130,0) 0,rgba(24,24,140,.72) 22%,rgba(28,28,152,.92) 55%,rgba(22,22,134,.92) 100%)
+}
+.df svg.ink {
+    position:absolute;
+    left:0;
+    top:0;
+    width:340px;
+    height:348px;
+    overflow:visible;
+    will-change:transform;
+    animation:dfd calc(1.5s*var(--k,2)) cubic-bezier(.15,.55,.3,1) forwards;
+    -webkit-mask-image:linear-gradient(180deg,#000 0,#000 50%,transparent 95%);
+    mask-image:linear-gradient(180deg,#000 0,#000 50%,transparent 95%)
+}
+@keyframes dfd {
+    from {
+        transform:translate3d(0,-14px,0)
+    }
+    to {
+        transform:translate3d(0,60px,0)
+    }
+}
+/* smoke drifts down: starts fast, slows down; it keeps moving for the whole effect */
+.df .dc {
+    position:absolute;
+    border-radius:50%;
+    opacity:0;
+    background:radial-gradient(circle,rgba(48,42,70,.6) 0,rgba(48,42,70,.45) 65%,rgba(48,42,70,0) 100%);
+    animation:dfc .32s ease-in-out infinite
+}
+@keyframes dfc {
+    0% {
+        opacity:0;
+        transform:scale(.4)
+    }
+    30% {
+        opacity:1;
+        transform:scale(1)
+    }
+    70% {
+        opacity:.85
+    }
+    100% {
+        opacity:0;
+        transform:scale(1.1) translateY(10px)
+    }
+}
+.df .hm {
+    position:absolute;
+    width:11px;
+    height:20px;
+    opacity:0;
+    background:repeating-linear-gradient(90deg,#1b1b3d 0 2px,transparent 2px 5px);
+    animation:dfh .38s ease-in infinite
+}
+@keyframes dfh {
+    0% {
+        opacity:0;
+        transform:translateY(-6px)
+    }
+    25% {
+        opacity:1
+    }
+    100% {
+        opacity:0;
+        transform:translateY(16px)
+    }
+}
+.df .rb2 {
+    position:absolute;
+    border-radius:50%;
+    border:2px solid #20203a;
+    opacity:0;
+    animation:dfr .38s ease-out infinite
+}
+@keyframes dfr {
+    0% {
+        opacity:0;
+        transform:translateY(8px)
+    }
+    30% {
+        opacity:1
+    }
+    100% {
+        opacity:0;
+        transform:translateY(-22px)
+    }
+}
+img.dfm {
+    animation:dfk calc(1.5s*var(--k,2)) linear forwards,dfs calc(1.5s*var(--k,2)) linear forwards
+}
+@keyframes dfk {
+    0% {
+        filter:none
+    }
+    24% {
+        filter:brightness(.72) saturate(.8) hue-rotate(8deg)
+    }
+    83% {
+        filter:brightness(.72) saturate(.8) hue-rotate(8deg)
+    }
+    100% {
+        filter:none
+    }
+}
+@keyframes dfs {
+    0% {
+        translate:0 0
+    }
+    24% {
+        translate:0 0
+    }
+    26.30% {
+        translate:3.25px -0.60px
+    }
+    28.60% {
+        translate:-6.50px 1.20px
+    }
+    30.90% {
+        translate:6.50px -1.20px
+    }
+    33.20% {
+        translate:-6.50px 1.20px
+    }
+    35.50% {
+        translate:6.50px -1.20px
+    }
+    37.80% {
+        translate:-6.50px 1.20px
+    }
+    40.10% {
+        translate:6.50px -1.20px
+    }
+    42.40% {
+        translate:-5.20px 0.96px
+    }
+    44.70% {
+        translate:2.60px -0.48px
+    }
+    47.00% {
+        translate:-0.00px 0.00px
+    }
+    47% {
+        translate:0 0
+    }
+    100% {
+        translate:0 0
+    }
+}
+.df .gb {
+    position:absolute;
+    border-radius:50%;
+    opacity:0;
+    background:radial-gradient(circle at 38% 32%,rgba(90,90,215,.6) 0,rgba(30,30,150,.62) 55%,rgba(16,16,105,.55) 100%);
+    animation:dfc .38s ease-in-out infinite
+}
+.df svg.ink {
+    -webkit-mask-image:none;
+    mask-image:none
+}
+.hit {
+    animation:sh .4s
+}
+@keyframes sh {
+    20% {
+        transform:translateX(-14px);
+        filter:brightness(2.2)
+    }
+    40% {
+        transform:translateX(12px)
+    }
+    60% {
+        transform:translateX(-8px);
+        filter:brightness(2)
+    }
+}
+.gone {
+    opacity:0;
+    transform:translateY(60px)
+}
+.out {
+    opacity:0
+}
+.fl {
+    position:absolute;
+    font-size:30px;
+    font-weight:600;
+    color:#fff;
+    text-shadow:-2px -2px #000,2px -2px #000,-2px 2px #000,2px 2px #000;
+    animation:up 1s forwards;
+    pointer-events:none;
+    z-index:9
+}
+@keyframes up {
+    to {
+        transform:translateY(-50px);
+        opacity:0
+    }
+}
+.pl {
+    position:absolute;
+    display:flex;
+    align-items:stretch;
+    gap:6px;
+    padding:4px 14px 4px 5px;
+    border:3px solid #000;
+    border-radius:8px 22px 22px 8px;
+    background:var(--c);
+    font-size:14px
+}
+.pl .ty {
+    width:34px;
+    background:#fff;
+    border:2px solid #000;
+    border-radius:6px;
+    display:flex;
+    align-items:center;
+    justify-content:center
+}
+.pl .ty img {
+    width:28px
+}
+.pl .mid {
+    flex:1;
+    min-width:0
+}
+.pl .r1 {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:6px
+}
+.pl b {
+    font-weight:600;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis
+}
+.rb {
+    background:#fff;
+    border:2px solid #000;
+    border-radius:10px;
+    padding:0 6px;
+    font-size:11px;
+    white-space:nowrap
+}
+.hp {
+    position:relative;
+    height:15px;
+    background:#222;
+    border:2px solid #000;
+    border-radius:5px;
+    margin-top:2px;
+    overflow:hidden
+}
+.hp i {
+    display:block;
+    height:100%;
+    transition:width .6s,background .3s
+}
+.hp em {
+    position:absolute;
+    right:4px;
+    top:-2px;
+    font:600 11px/17px Fredoka,sans-serif;
+    font-style:normal;
+    color:#fff;
+    text-shadow:1px 1px #000
+}
+.xp {
+    height:9px;
+    margin:3px 0 0 38px;
+    background:#6a6a6a;
+    border:2px solid #000;
+    border-radius:5px;
+    overflow:hidden
+}
+.xp i {
+    display:block;
+    height:100%;
+    background:#3fa9ff
+}
+.lv {
+    align-self:center;
+    background:#ff9d1a;
+    border:2px solid #000;
+    border-radius:8px;
+    padding:2px 8px;
+    font-size:15px;
+    color:#fff;
+    text-shadow:1px 1px #000;
+    white-space:nowrap
+}
+.chips {
+    position:absolute;
+    left:8px;
+    top:100%;
+    margin-top:3px;
+    display:flex;
+    gap:3px
+}
+.chips span {
+    font-size:11px;
+    background:#fff;
+    border:2px solid #000;
+    border-radius:8px;
+    padding:0 5px;
+    display:flex;
+    align-items:center;
+    gap:2px
+}
+.chips img {
+    height:12px
+}
+.pt {
+    position:absolute;
+    width:735px;
+    height:112px;
+    transform:scale(.611);
+    transform-origin:0 0;
+    font-family:Fredoka,sans-serif;
+    font-weight:600;
+    --c:#f090fe;
+    --s:#fc00fb;
+    --p:#ff4ff0;
+    --t:#3a1f48;
+    --h:#a25fb4
+}
+.pt>* {
+    position:absolute
+}
+.pt .bd {
+    inset:0;
+    background:var(--c);
+    border:6px solid #000;
+    border-radius:16px;
+    overflow:hidden
+}
+.pt .bd:before,.pt .bd:after {
+    content:"";
+    position:absolute;
+    top:-10px;
+    bottom:-10px;
+    transform:skewX(-32deg);
+    background:var(--s)
+}
+.pt .bd:before {
+    right:156px;
+    width:22px
+}
+.pt .bd:after {
+    right:112px;
+    width:40px
+}
+.pt .ic {
+    left:30px;
+    top:9px;
+    width:60px;
+    height:40px;
+    object-fit:contain
+}
+.pt .nm.nt {
+    left:30px
+}
+/* no type = no type icon: the name starts at the beginning of the plate */
+.cpl .n1.nt {
+    left:7px
+}
+/* status icons: right-aligned group; wild plate: right end 142 px from the plate edge (just before the LVL badge), top -9 px; own plate: right end 5 px from the edge, top -13 px. Poison icon 60 px, paralyze icon 57.2 px (52 + 10%) (the pictures have transparent margins), so both stick out above the plate by ~7-11 px */
+.pt .sts {
+    display:flex;
+    align-items:flex-start;
+    z-index:3;
+    pointer-events:none
+}
+.pt .sts.e {
+    right:142px;
+    top:-9px
+}
+.pt .sts.p {
+    right:5px;
+    top:-13px
+}
+.pt .sts img.sti {
+    display:block;
+    width:60px;
+    height:60px
+}
+.pt .sts img.sti.paralyze {
+    width:57.2px;
+    height:57.2px;
+    margin-top:2px
+}
+.pt .nm {
+    left:110px;
+    top:10px;
+    font-size:38px;
+    font-weight:500;
+    line-height:46px;
+    white-space:nowrap;
+    color:#080808;
+    text-shadow:3px 3px 0 var(--h)
+}
+.pt .hpp {
+    left:18px;
+    top:59px;
+    width:528px;
+    height:36px;
+    background:#000;
+    border-radius:18px
+}
+.pt .hpp b {
+    position:absolute;
+    left:10px;
+    top:0;
+    font-size:27px;
+    line-height:36px;
+    color:#fff;
+    font-weight:600
+}
+.pt .hpp .br {
+    position:absolute;
+    left:62px;
+    top:7px;
+    width:345px;
+    height:22px;
+    border-radius:11px;
+    background:#133;
+    overflow:hidden
+}
+.pt .hpp .br i {
+    display:block;
+    height:100%;
+    border-radius:0;
+    transition:width .6s,background .3s;
+    box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)
+}
+.pt .hpp em {
+    position:absolute;
+    right:14px;
+    top:0;
+    font-style:normal;
+    font-size:25px;
+    line-height:36px;
+    color:#fff;
+    font-weight:400
+}
+.pt .st {
+    left:544px;
+    top:50px;
+    width:50px;
+    height:50px;
+    z-index:2
+}
+.pt .wh {
+    left:10px;
+    right:10px;
+    top:54px;
+    height:46px;
+    background:#fff;
+    border-radius:8px
+}
+.pt .rp {
+    left:580px;
+    top:60px;
+    width:130px;
+    height:34px;
+    border-radius:17px;
+    background:var(--p);
+    font-size:25px;
+    line-height:34px;
+    text-align:center;
+    color:var(--t)
+}
+.pt .rp.ns {
+    left:556px;
+    width:154px
+}
+.pt .tail {
+    z-index:-1
+}
+.pt .lvb {
+    width:190px;
+    height:66px;
+    z-index:3;
+    overflow:visible
+}
+.pt .lvb.l {
+    left:600px;
+    top:-12px
+}
+.pt .lvb.r {
+    left:-34px;
+    top:96px
+}
+.pt .cube {
+    left:796px;
+    top:-10px;
+    width:52px;
+    height:64px
+}
+.pt .xpb {
+    left:60px;
+    top:104px;
+    width:572px;
+    height:36px;
+    border:5px solid #000;
+    border-radius:0 18px 18px 0;
+    background:repeating-linear-gradient(90deg,#4d4557 0 7px,#7a6d84 7px 14px);
+    overflow:hidden;
+    z-index:2
+}
+.pt .xpb i {
+    display:block;
+    height:100%;
+    background:#fe00f7
+}
+/* bright purple bar fill (measured from the reference video: rgb 254,0,247) */
+.pt .chips {
+    left:10px;
+    top:122px;
+    margin:0;
+    gap:8px
+}
+.pt .chips span {
+    font-size:22px;
+    border-width:3px;
+    padding:0 10px;
+    border-radius:14px
+}
+.pt .chips img {
+    height:22px
+}
+.pt.pl2 .chips {
+    top:168px
+}
+#ep {
+    left:121px;
+    top:15px
+}
+#pp {
+    left:396px;
+    top:185px
+}
+#ui {
+    position:absolute;
+    left:0;
+    top:0;
+    width:968px;
+    height:400px
+}
+.row {
+    position:absolute;
+    left:165px;
+    right:165px;
+    bottom:12px;
+    display:flex;
+    gap:8px
+}
+.row.mr {
+    left:22px;
+    right:22px;
+    gap:16px
+}
+.mr .b {
+    min-height:90px;
+    font-size:38px;
+    border-width:5px;
+    border-radius:16px
+}
+.b.yl {
+    background:#ffe21f!important
+}
+.sb {
+    cursor:pointer
+}
+.sb.yl>path:first-of-type {
+    fill:#ffe21f!important
+}
+/* only the button's own fill turns yellow - not the outline, the AP plate or the type plate */
+.b {
+    position:relative;
+    flex:1;
+    min-height:50px;
+    border:3px solid #000;
+    border-radius:10px;
+    transform:skewX(-9deg);
+    font:600 21px/1.05 Fredoka,sans-serif;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    color:#000;
+    overflow:hidden;
+    padding:0 4px;
+    transition:filter .1s
+}
+.b>span {
+    transform:skewX(9deg);
+    text-align:center
+}
+.b:after {
+    content:"";
+    position:absolute;
+    left:0;
+    right:0;
+    top:0;
+    height:42%;
+    background:rgba(255,255,255,.35)
+}
+.b small {
+    font-size:11px;
+    background:#fff;
+    border-radius:6px;
+    padding:0 6px;
+    margin-top:2px;
+    transform:skewX(9deg)
+}
+.b.on {
+    filter:brightness(1.6) saturate(.6)
+}
+.sb.on {
+    filter:brightness(1.6) saturate(.6)
+}
+.mvs {
+    position:absolute;
+    left:0;
+    top:290px;
+    width:968px;
+    height:100px;
+    pointer-events:none;
+    overflow:visible
+}
+.mvs .sb {
+    pointer-events:auto
+}
+.mvs .sb.dis {
+    filter:grayscale(1) brightness(.8);
+    pointer-events:none
+}
+.b.dis {
+    filter:grayscale(1) brightness(.8);
+    pointer-events:none
+}
+.b img.t {
+    position:absolute;
+    left:6px;
+    top:3px;
+    width:24px;
+    transform:skewX(9deg);
+    z-index:2
+}
+.c-atk {
+    background:linear-gradient(90deg,#ff3b2e,#ff9b1e)
+}
+.c-itm {
+    background:linear-gradient(90deg,#1ec41e,#6cf04a)
+}
+.c-swi {
+    background:linear-gradient(90deg,#ffd01f,#ff9f1c)
+}
+.c-run {
+    background:linear-gradient(90deg,#27d4ff,#2a86ff)
+}
+.k-dmg {
+    background:linear-gradient(90deg,#ff7a1a,#ffb347)
+}
+.k-buff {
+    background:linear-gradient(90deg,#2a8cff,#6fc4ff)
+}
+.k-deb {
+    background:linear-gradient(90deg,#8a3dff,#c27bff)
+}
+.k-cus {
+    background:linear-gradient(90deg,#ffe21f,#fff176)
+}
+.back {
+    flex:0 0 62px;
+    background:linear-gradient(#ff4a4a,#c40000);
+    font-size:22px;
+    color:#000
+}
+.tip {
+    position:absolute;
+    z-index:20;
+    background:#fff;
+    border:3px solid #000;
+    border-radius:12px;
+    padding:5px 10px;
+    font-size:14px;
+    max-width:250px;
+    line-height:1.15;
+    pointer-events:none
+}
+.scr {
+    position:absolute;
+    inset:0 0 35px 0;
+    background:#0b3a78 center/cover;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:8px 190px 39px
+}
+.hd {
+    background:#1c8fd8;
+    border:3px solid #000;
+    border-radius:12px;
+    padding:3px 40px;
+    color:#fff;
+    font-size:18px;
+    text-shadow:1px 1px #000;
+    margin-bottom:6px
+}
+.lst {
+    flex:1;
+    width:100%;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    padding-right:4px
+}
+.it {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:linear-gradient(#37d9ff,#14a8e8);
+    border:3px solid #000;
+    border-radius:10px;
+    padding:2px 8px;
+    min-height:44px;
+    cursor:pointer
+}
+.it.sel,.it.act {
+    background:linear-gradient(#fff36b,#ffd500)
+}
+.it.dead {
+    filter:saturate(.5)
+}
+.it img.ic {
+    width:34px;
+    height:34px;
+    object-fit:contain
+}
+.it img.hd2 {
+    object-position:center center;
+    width:44px;
+    height:44px;
+    object-fit:contain;
+    margin:0 4px 0 2px;
+    flex:none
+}
+.it .nn {
+    flex:1;
+    min-width:0;
+    font-size:15px;
+    line-height:1.1
+}
+.it .nn small {
+    display:block;
+    font-size:11px;
+    font-weight:500
+}
+.cnt {
+    background:#111;
+    color:#fff;
+    border-radius:10px;
+    padding:0 9px;
+    font-size:13px
+}
+.it .hp {
+    width:150px;
+    margin:0
+}
+.it .lv {
+    padding:0 6px;
+    font-size:13px
+}
+.it img.ti {
+    height:34px;
+    width:46px;
+    object-fit:contain;
+    flex:none
+}
+.ft {
+    display:flex;
+    gap:10px;
+    margin-top:6px
+}
+.ft .b {
+    min-width:110px;
+    min-height:40px;
+    font-size:18px
+}
+.c-grey {
+    background:linear-gradient(#bbb,#777)
+}
+.c-blue {
+    background:linear-gradient(#37d9ff,#14a8e8)
+}
+.out-t {
+    background:#ffd01f;
+    border:2px solid #000;
+    border-radius:6px;
+    padding:0 4px;
+    font-size:11px
+}
+@media (max-height:520px) {
+    #ctl {
+        display:none!important
+    }
+}
+#fsb {
+    position:fixed;
+    right:calc(8px + env(safe-area-inset-right,0px));
+    top:calc(6px + env(safe-area-inset-top,0px));
+    width:34px;
+    height:34px;
+    padding:0;
+    border-radius:9px;
+    border:2px solid #000;
+    background:rgba(255,255,255,.6);
+    font:600 20px/1 Fredoka,sans-serif;
+    color:#000;
+    z-index:50;
+    cursor:pointer;
+    display:none
+}
+#ctl {
+    display:flex;
+    gap:10px;
+    align-items:center;
+    font-size:13px;
+    flex-wrap:wrap;
+    justify-content:center;
+    padding:0 8px
+}
+#ctl button {
+    font:600 14px Fredoka,sans-serif;
+    padding:5px 14px;
+    border-radius:14px;
+    border:2px solid var(--fg);
+    background:var(--card);
+    color:var(--fg);
+    cursor:pointer
+}
+#ep,#pp {
+    transition:opacity .15s,translate .3s ease-in
+}
+#pp.out {
+    translate:620px 0
+}
+#ep.out {
+    translate:-640px 0
+}
+/* plate of a dazed Morty slides off the stage (player: right, wild: left) */
+/* Morty icons leave and enter by sliding: the player side to / from the LEFT (xl, inl), the wild Morty to / from the RIGHT (xr, inr). 520 px = completely off the stage. */
+.spr.xl {
+    transform:translateX(-520px);
+    transition:transform .22s ease-in
+}
+.spr.xr {
+    transform:translateX(520px);
+    transition:transform .22s ease-in
+}
+.spr.inl {
+    transform:translateX(-520px)
+}
+.spr.inr {
+    transform:translateX(520px)
+}
+@keyframes pin {
+    from {
+        translate:420px 0;
+        opacity:0
+    }
+    to {
+        translate:0 0;
+        opacity:1
+    }
+}
+#pp.pin {
+    animation:pin .35s ease-out
+}
+.lst.tm {
+    position:relative;
+    padding-left:26px
+}
+.lst.tm .it {
+    min-height:56px
+}
+.outt {
+    height:56px!important
+}
+.it img.ti {
+    height:38px
+}
+.it .ti0 {
+    flex:none;
+    width:46px;
+    height:38px
+}
+.lst.tm .it {
+    border-width:3px;
+    box-shadow:inset 0 0 0 2px #fff;
+    padding:2px 10px 2px 6px;
+    gap:8px
+}
+.lst.tm .it.sel,.lst.tm .it.act {
+    background:#fff200
+}
+.mid2 {
+    flex:1;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:2px
+}
+.nm2 {
+    font-size:17px;
+    font-weight:600;
+    line-height:1.05;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    color:#10202f;
+    text-shadow:2px 2px 0 rgba(0,90,110,.45)
+}
+.it.sel .nm2,.it.act .nm2 {
+    text-shadow:2px 2px 0 rgba(120,100,0,.45)
+}
+.hp2 {
+    display:flex;
+    align-items:center;
+    gap:5px;
+    height:22px;
+    background:#000;
+    border-radius:11px;
+    padding:0 9px 0 6px;
+    color:#fff;
+    font-size:14px;
+    font-weight:600
+}
+.hp2 b {
+    font-weight:600;
+    letter-spacing:.2px
+}
+.hp2 em {
+    font-style:normal;
+    font-size:13px;
+    font-weight:400
+}
+.br2 {
+    flex:1;
+    height:12px;
+    border-radius:6px;
+    background:#8c8c8c;
+    overflow:hidden
+}
+.br2 i {
+    display:block;
+    height:100%;
+    border-radius:0;
+    transition:width .6s
+}
+.rc2 {
+    width:122px;
+    flex:none;
+    display:flex;
+    flex-direction:column;
+    gap:3px
+}
+.rr2 {
+    position:relative;
+    height:22px;
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    padding-left:14px
+}
+.rr2 span {
+    flex:1;
+    height:18px;
+    line-height:18px;
+    border-radius:9px;
+    text-align:center;
+    font-size:14px;
+    color:#10202f;
+    margin-left:-4px
+}
+.rr2 svg.st {
+    position:absolute;
+    left:0;
+    top:-1px;
+    width:24px;
+    height:24px;
+    z-index:1
+}
+.lv2 {
+    display:flex;
+    align-items:center;
+    margin:0 auto;
+    position:relative;
+    left:3px;
+    width:90px;
+    height:22px;
+    background:#000;
+    border-radius:11px;
+    padding:3px
+}
+.lv2 svg {
+    flex:none;
+    width:48px;
+    height:16px;
+    display:block;
+    overflow:visible
+}
+.lv2 b {
+    flex:1;
+    text-align:center;
+    color:#fff;
+    font-size:15px;
+    font-weight:600;
+    line-height:1;
+    padding:0 5px 0 2px;
+    white-space:nowrap
+}
+.lst.tm .it .nn {
+    white-space:nowrap
+}
+.outt {
+    position:absolute;
+    left:0;
+    top:0;
+    width:22px;
+    height:44px;
+    background:#ffd01f;
+    border:2px solid #000;
+    border-radius:7px 0 0 7px;
+    writing-mode:vertical-rl;
+    transform:rotate(180deg);
+    font-size:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center
+}
+#msg {
+    overflow:hidden
+}
+#msg>span {
+    display:block;
+    max-width:810px;
+    will-change:transform
+}
+#msg {
+    z-index:16;
+    cursor:pointer;
+    user-select:none;
+    -webkit-user-select:none
+}
+#rw {
+    position:absolute;
+    left:0;
+    top:0;
+    width:968px;
+    height:400px;
+    overflow:hidden;
+    z-index:15;
+    background:#4a5ba0;
+    display:none
+}
+#rw .sw {
+    position:absolute;
+    left:-416px;
+    top:-700px;
+    width:1800px;
+    height:1800px;
+    background:repeating-conic-gradient(#5a6bb0 0 9deg,#3d4d92 9deg 18deg);
+    animation:swr 60s linear infinite
+}
+#rw .sw.s2 {
+    background:repeating-conic-gradient(rgba(120,140,210,.35) 0 5deg,transparent 5deg 15deg);
+    animation-direction:reverse;
+    animation-duration:90s
+}
+@keyframes swr {
+    to {
+        transform:rotate(360deg)
+    }
+}
+#rw:before {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:1;
+    background:radial-gradient(ellipse at 50% 45%,rgba(120,140,210,.35),rgba(20,25,70,.35) 100%);
+    pointer-events:none
+}
+#rw .bar {
+    position:absolute;
+    left:0;
+    right:0;
+    top:352px;
+    bottom:0;
+    background:#222;
+    border-top:10px solid #111;
+    z-index:2
+}
+#rw .fw {
+    position:absolute;
+    inset:0;
+    background:#fff;
+    z-index:6;
+    opacity:0;
+    pointer-events:none
+}
+#rw .fw.go {
+    animation:fw .7s ease-out
+}
+@keyframes fw {
+    0% {
+        opacity:1
+    }
+    100% {
+        opacity:0
+    }
+}
+.ri {
+    position:absolute;
+    top:34px;
+    width:200px;
+    text-align:center;
+    z-index:3;
+    transition:left .7s ease,opacity .4s
+}
+.ri img.ic2 {
+    width:170px;
+    height:170px;
+    object-fit:contain;
+    display:block;
+    margin:0 auto;
+    position:relative;
+    z-index:2
+}
+.ri.sil img.ic2 {
+    filter:brightness(0)
+}
+.ri.pop img.ic2 {
+    animation:pp .5s ease-out
+}
+.ri svg.ic2 {
+    width:180px;
+    height:170px;
+    display:block;
+    margin:0 auto;
+    position:relative;
+    z-index:2
+}
+.ri .cn {
+    margin:6px auto 0;
+    width:128px;
+    height:36px;
+    background:#8fe8ff;
+    border:3px solid #000;
+    border-radius:11px;
+    font-size:28px;
+    line-height:30px;
+    color:#000;
+    position:relative;
+    z-index:2
+}
+.ri.sil svg.ic2 {
+    filter:brightness(0)
+}
+.ri.sil .cn {
+    background:#222;
+    border-color:#222;
+    color:transparent
+}
+.ri .ring {
+    position:absolute;
+    left:50%;
+    top:85px;
+    width:330px;
+    height:330px;
+    margin:-165px 0 0 -165px;
+    border-radius:50%;
+    z-index:1;
+    pointer-events:none;
+    background:radial-gradient(circle,transparent 46%,rgba(255,110,255,.75) 54%,rgba(120,255,255,.65) 62%,rgba(255,210,110,.55) 70%,transparent 78%);
+    animation:rg 1.3s ease-out forwards
+}
+@keyframes rg {
+    0% {
+        transform:scale(.4);
+        opacity:0
+    }
+    25% {
+        opacity:1
+    }
+    100% {
+        transform:scale(1.15);
+        opacity:0
+    }
+}
+.ri.pop svg.ic2 {
+    animation:pp .5s ease-out
+}
+@keyframes pp {
+    0% {
+        transform:scale(.6)
+    }
+    60% {
+        transform:scale(1.12)
+    }
+    100% {
+        transform:scale(1)
+    }
+}
+.sbn {
+    position:absolute;
+    top:338px;
+    height:46px;
+    width:160px;
+    z-index:4;
+    transform:skewX(-14deg);
+    border:4px solid #000;
+    border-radius:14px;
+    box-shadow:0 0 0 3px #fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font:600 22px Fredoka,sans-serif;
+    cursor:pointer;
+    opacity:0;
+    animation:fi .35s .05s forwards
+}
+.sbn span {
+    transform:skewX(14deg);
+    text-shadow:1px 1px 0 rgba(255,255,255,.5)
+}
+@keyframes fi {
+    to {
+        opacity:1
+    }
+}
+.sbn.sh {
+    left:22px;
+    background:linear-gradient(#37d9ff,#14a8e8)
+}
+.sbn.go {
+    right:22px;
+    background:linear-gradient(#34f034,#10c010)
+}
+.sbn:active {
+    filter:brightness(1.5) saturate(.6)
+}
+/* ===== Manipulator Chip: gun + bubble (fight) and the "caught" screen ===== */
+#cz {
+    position:absolute;
+    left:0;
+    top:0;
+    width:968px;
+    height:400px;
+    z-index:8;
+    pointer-events:none;
+    overflow:hidden
+}
+.gun {
+    position:absolute;
+    width:125px;
+    height:150px;
+    animation:gin .5s ease-out;
+    transition:opacity .3s
+}
+.gun svg {
+    display:block;
+    width:100%;
+    height:100%;
+    overflow:visible
+}
+.gun.off {
+    opacity:0
+}
+@keyframes gin {
+    from {
+        transform:translate(70px,-60px);
+        opacity:0
+    }
+    to {
+        transform:none;
+        opacity:1
+    }
+}
+.gun .gl {
+    animation:gl .45s ease-in-out infinite alternate
+}
+@keyframes gl {
+    from {
+        opacity:.35
+    }
+    to {
+        opacity:1
+    }
+}
+.cbub {
+    position:absolute;
+    width:174px;
+    height:132px;
+    animation:bp .35s ease-out;
+    transition:opacity .3s,transform .3s
+}
+.cbub img {
+    position:absolute;
+    left:0;
+    top:0;
+    width:100%;
+    height:100%;
+    transition:opacity .25s
+}
+.cbub .g {
+    opacity:0
+}
+.cbub.ok .g {
+    opacity:1
+}
+.cbub.no img {
+    filter:grayscale(1) brightness(.85)
+}
+.cbub.no {
+    animation:shk .3s 3
+}
+.cbub.off {
+    opacity:0;
+    transform:scale(.6)
+}
+@keyframes bp {
+    0% {
+        transform:scale(.3);
+        opacity:0
+    }
+    65% {
+        transform:scale(1.1);
+        opacity:1
+    }
+    100% {
+        transform:scale(1)
+    }
+}
+@keyframes shk {
+    25% {
+        transform:translateX(-6px)
+    }
+    75% {
+        transform:translateX(6px)
+    }
+}
+.cg {
+    position:absolute;
+    left:234px;
+    top:0;
+    width:500px;
+    height:352px;
+    overflow:visible;
+    z-index:1
+}
+.cg .ring {
+    position:absolute;
+    left:50%;
+    top:var(--cy,176px);
+    width:760px;
+    height:760px;
+    margin:-380px 0 0 -380px;
+    border-radius:50%;
+    pointer-events:none;
+    background:radial-gradient(circle,transparent 46%,rgba(255,110,255,.75) 54%,rgba(120,255,255,.65) 62%,rgba(255,210,110,.55) 70%,transparent 78%);
+    animation:rg 1.3s ease-out forwards
+}
+.cg .glow {
+    position:absolute;
+    left:50%;
+    top:var(--cy,176px);
+    width:420px;
+    height:420px;
+    margin:-210px 0 0 -210px;
+    border-radius:50%;
+    background:radial-gradient(circle,var(--g1) 0,var(--g2) 38%,transparent 68%)
+}
+.cg .rays {
+    position:absolute;
+    left:50%;
+    top:var(--cy,176px);
+    width:560px;
+    height:560px;
+    margin:-280px 0 0 -280px;
+    border-radius:50%;
+    background:repeating-conic-gradient(rgba(255,255,255,.85) 0 3deg,transparent 3deg 12deg);
+    -webkit-mask:radial-gradient(circle,#000 0,#000 22%,transparent 50%);
+    mask:radial-gradient(circle,#000 0,#000 22%,transparent 50%);
+    animation:swr 40s linear infinite
+}
+.cg .cm {
+    position:absolute;
+    left:50%;
+    top:18px;
+    height:332px;
+    width:auto;
+    max-width:440px;
+    translate:-50% 0;
+    object-fit:contain;
+    clip-path:inset(0 0 66px 0);
+    animation:pp .5s ease-out
+}
+/* clip-path: the icon is cut off at the top edge of the name plate (plate top y 278, picture bottom y 348), nothing of the Morty shows below / beside the plate */
+/* centred with the translate property, so the pp scale animation (transform) cannot knock it off centre */
+.cg .ph {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:210px;
+    height:300px;
+    top:34px;
+    border-radius:105px;
+    background:rgba(0,0,0,.35);
+    font-size:110px;
+    color:#fff
+}
+.cpl {
+    position:absolute;
+    left:50%;
+    top:278px;
+    transform:translateX(-50%);
+    width:320px;
+    height:62px;
+    border:4px solid #000;
+    border-radius:10px;
+    background:var(--c);
+    overflow:hidden;
+    z-index:3;
+    font-weight:600;
+    color:var(--t)
+}
+.cpl .bd {
+    position:absolute;
+    inset:0;
+    overflow:hidden
+}
+.cpl .bd:before,.cpl .bd:after {
+    content:"";
+    position:absolute;
+    top:-10px;
+    bottom:-10px;
+    transform:skewX(-32deg);
+    background:var(--s)
+}
+.cpl .bd:before {
+    right:70px;
+    width:9px
+}
+.cpl .bd:after {
+    right:48px;
+    width:17px
+}
+.cpl .ti {
+    position:absolute;
+    left:7px;
+    top:3px;
+    width:30px;
+    height:24px;
+    object-fit:contain
+}
+.cpl .n1 {
+    position:absolute;
+    left:46px;
+    top:2px;
+    font-size:18px;
+    line-height:26px;
+    font-weight:500;
+    white-space:nowrap
+}
+.cpl .wh {
+    position:absolute;
+    left:0;
+    right:0;
+    top:28px;
+    height:26px;
+    background:#fff
+}
+.cpl .lvw {
+    position:absolute;
+    left:3px;
+    top:29px;
+    width:96px
+}
+.cpl .lvw .lv2 {
+    width:80px;
+    height:20px;
+    border-radius:10px;
+    padding:2.5px
+}
+.cpl .lvw .lv2 svg {
+    width:45px;
+    height:15px
+}
+.cpl .lvw .lv2 b {
+    font-size:14px
+}
+.cpl .rrw {
+    position:absolute;
+    right:5px;
+    top:28px;
+    width:128px
+}
+.cpl .rrw .rr2 {
+    height:25px
+}
+.cpl .rrw .rr2 span {
+    height:21px;
+    line-height:21px;
+    font-size:16px;
+    color:var(--t);
+    background:var(--p)!important;
+    border-radius:11px
+}
+.cpl .rrw .rr2 svg.st {
+    width:27px;
+    height:27px;
+    top:-1px
+}
+/* (no dim animation on .scr: the fade from black already opens the screen; a dim that started after the fade made the screen blink) */
+#rw.cgt .sw:not(.s2) {
+    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1800 1800'><rect width='1800' height='1800' fill='%235a6bb0'/><g fill='%233d4d92'><polygon points='900,900 979,917 1047,968 1094,1047 1110,1147 1090,1258 1030,1369 930,1467 794,1541 629,1579 444,1572 251,1514 64,1402 -100,1237 -230,1022 -311,768 -331,484 -143,124 -211,400 -213,667 -156,911 -49,1119 92,1283 258,1398 432,1462 601,1477 753,1449 878,1387 970,1300 1023,1200 1038,1100 1019,1010 970,941 900,900'/><polygon points='900,900 953,960 979,1041 970,1133 924,1224 842,1302 729,1356 591,1377 437,1357 281,1290 135,1176 13,1015 -71,815 -108,584 -87,334 -2,81 147,-159 511,-340 294,-157 135,57 38,288 2,519 21,736 87,926 191,1080 319,1191 458,1258 596,1281 721,1264 823,1215 894,1143 931,1059 932,974 900,900'/><polygon points='900,900 907,980 880,1061 819,1130 729,1176 617,1191 493,1169 369,1104 257,998 170,852 119,674 114,472 163,260 269,52 433,-137 651,-293 914,-399 1315,-331 1031,-311 777,-230 562,-100 397,64 285,251 227,444 220,629 258,794 332,930 430,1030 541,1090 652,1110 752,1094 831,1047 882,979 900,900'/><polygon points='900,900 858,970 789,1019 699,1038 599,1023 499,970 412,878 350,753 322,601 337,432 401,258 516,92 680,-49 888,-156 1132,-213 1399,-211 1675,-143 1959,147 1718,-2 1465,-87 1215,-108 984,-71 784,13 623,135 509,281 442,437 422,591 443,729 497,842 575,924 666,970 758,979 839,953 900,900'/><polygon points='900,900 825,932 740,931 656,894 584,823 535,721 518,596 541,458 608,319 719,191 873,87 1063,21 1280,2 1511,38 1742,135 1957,294 2140,511 2199,914 2093,651 1937,433 1747,269 1539,163 1327,114 1125,119 947,170 801,257 695,369 630,493 608,617 623,729 669,819 738,880 819,907 900,900'/><polygon points='900,900 820,882 752,831 705,752 689,652 709,541 769,430 869,332 1005,258 1170,220 1355,227 1548,285 1735,397 1900,562 2030,777 2111,1031 2131,1315 1943,1675 2011,1399 2013,1132 1956,888 1849,680 1707,516 1541,401 1367,337 1198,322 1046,350 921,412 829,499 776,599 761,699 780,789 829,858 900,900'/><polygon points='900,900 846,839 820,758 829,666 875,575 957,497 1070,443 1208,422 1362,442 1518,509 1664,623 1786,784 1871,984 1908,1215 1887,1465 1802,1718 1652,1959 1288,2140 1505,1957 1664,1742 1761,1511 1797,1280 1778,1063 1712,873 1608,719 1480,608 1341,541 1203,518 1078,535 976,584 905,656 868,740 867,825 900,900'/><polygon points='900,900 892,819 919,738 980,669 1070,623 1182,608 1306,630 1430,695 1542,801 1629,947 1680,1125 1685,1327 1636,1539 1530,1747 1366,1937 1148,2093 885,2199 484,2131 768,2111 1022,2030 1237,1900 1402,1735 1514,1548 1572,1355 1579,1170 1541,1005 1467,869 1369,769 1258,709 1147,689 1047,705 968,752 917,820 900,900'/><polygon points='900,900 941,829 1010,780 1100,761 1200,776 1300,829 1387,921 1449,1046 1477,1198 1462,1367 1398,1541 1283,1707 1119,1849 911,1956 667,2013 400,2011 124,1943 -159,1652 81,1802 334,1887 584,1908 815,1871 1015,1786 1176,1664 1290,1518 1357,1362 1377,1208 1356,1070 1302,957 1224,875 1133,829 1041,820 960,846 900,900'/><polygon points='900,900 974,867 1059,868 1143,905 1215,976 1264,1078 1281,1203 1258,1341 1191,1480 1080,1608 926,1712 736,1778 519,1797 288,1761 57,1664 -157,1505 -340,1288 -399,885 -293,1148 -137,1366 52,1530 260,1636 472,1685 674,1680 852,1629 998,1542 1104,1430 1169,1306 1191,1182 1176,1070 1130,980 1061,919 980,892 900,900'/></g></svg>") center/100% 100%
+}
+.cbub .led {
+    position:absolute;
+    left:59.7%;
+    top:23.2%;
+    width:4.4%;
+    height:5.8%;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    background:radial-gradient(circle,#ffe94d 0 32%,#ff2a1a 38% 100%);
+    box-shadow:0 0 7px 3px rgba(255,40,30,.85);
+    opacity:0;
+    animation:ledb .36s linear .45s infinite
+}
+.cbub .pnl {
+    position:absolute;
+    inset:0;
+    clip-path:polygon(43.4% 37.3%,66.3% 40%,75% 66.7%,50.5% 64.1%);
+    background:rgba(255,70,60,.32);
+    opacity:0;
+    animation:ledb .36s linear .45s infinite
+}
+.cbub.ok .led,.cbub.ok .pnl,.cbub.no .led,.cbub.no .pnl,.cbub.bad .led,.cbub.bad .pnl {
+    animation:none;
+    opacity:0
+}
+.cbub .d {
+    opacity:0
+}
+.cbub.brk img {
+    transition:none
+}
+.cbub.brk .r {
+    opacity:0
+}
+.cbub.brk .d {
+    opacity:1
+}
+.cbub .fx {
+    position:absolute;
+    inset:0;
+    border-radius:30%;
+    pointer-events:none;
+    opacity:0;
+    background:radial-gradient(circle at 56% 52%,#fff 0 24%,rgba(255,238,110,.85) 25% 62%,rgba(255,230,90,0) 100%)
+}
+.cbub.bad .fx {
+    animation:bfl .4s ease-out
+}
+@keyframes bfl {
+    0% {
+        opacity:0;
+        transform:scale(.4)
+    }
+    25% {
+        opacity:1;
+        transform:scale(1)
+    }
+    100% {
+        opacity:0;
+        transform:scale(1.12)
+    }
+}
+@keyframes ledb {
+    0%,62% {
+        opacity:0
+    }
+    63%,100% {
+        opacity:1
+    }
+}
+/* Items / Switch screens: scrolling scanlines (measured from the recording: period 14.7 px, 24.4 px/s downwards, the picture itself stands still), dark edges, black stripe, footer buttons, fade */
+.scr:before {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    background:linear-gradient(180deg,rgba(0,40,110,0) 0,rgba(0,40,110,0) 4.5px,rgba(0,40,110,.55) 7px,rgba(0,40,110,.55) 12.5px,rgba(0,40,110,0) 14.7px) 0 0/100% 14.7px;
+    animation:scn .6s linear infinite
+}
+@keyframes scn {
+    to {
+        background-position-y:14.7px
+    }
+}
+.scr:after {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    background:linear-gradient(90deg,#000 0,rgba(0,0,0,.7) 12px,rgba(0,0,0,.43) 24px,rgba(0,0,0,.2) 37px,rgba(0,0,0,.08) 49px,transparent 61px,transparent calc(100% - 61px),rgba(0,0,0,.08) calc(100% - 49px),rgba(0,0,0,.2) calc(100% - 37px),rgba(0,0,0,.43) calc(100% - 24px),rgba(0,0,0,.7) calc(100% - 12px),#000 100%)
+}
+.scr>.lst,.scr>.hd {
+    position:relative;
+    z-index:1
+}
+.blw {
+    position:absolute;
+    left:0;
+    right:0;
+    top:100%;
+    height:35px;
+    background:#000;
+    z-index:2;
+    pointer-events:none
+}
+.stp {
+    position:absolute;
+    left:0;
+    right:0;
+    top:344px;
+    height:11px;
+    background:#000;
+    z-index:2;
+    pointer-events:none
+}
+.fbt {
+    position:absolute;
+    left:0;
+    top:300px;
+    width:968px;
+    height:90px;
+    pointer-events:none;
+    z-index:3;
+    overflow:visible
+}
+.fbt .sb {
+    pointer-events:auto
+}
+.fbt .sb.dis {
+    pointer-events:none
+}
+#fd {
+    position:absolute;
+    inset:0;
+    background:#000;
+    opacity:0;
+    pointer-events:none;
+    z-index:17
+}
+.nd .scr {
+    animation:none
+}
+/* Dazed animation: Morty sinks down (the icon layer #sc cuts it off), stars orbit over the head */
+.spr.sink {
+    transform:translateY(430px);
+    transition:transform .45s cubic-bezier(.55,0,.85,.45)
+}
+.dz {
+    position:absolute;
+    width:0;
+    height:0;
+    pointer-events:none;
+    z-index:6;
+    animation:dzp .2s ease-out
+}
+@keyframes dzp {
+    from {
+        scale:0;
+        opacity:0
+    }
+    to {
+        scale:1;
+        opacity:1
+    }
+}
+.dz .o {
+    position:absolute;
+    left:0;
+    top:0;
+    animation:dzx .5s ease-in-out infinite alternate
+}
+.dz .o b {
+    position:absolute;
+    left:-17px;
+    top:-17px;
+    width:34px;
+    height:34px;
+    animation:dzy .5s ease-in-out infinite alternate
+}
+.dz .o.sm b {
+    left:-10px;
+    top:-10px;
+    width:20px;
+    height:20px
+}
+.dz svg {
+    display:block;
+    width:100%;
+    height:100%;
+    overflow:visible
+}
+@keyframes dzx {
+    from {
+        transform:translateX(-64px)
+    }
+    to {
+        transform:translateX(64px)
+    }
+}
+@keyframes dzy {
+    from {
+        transform:translateY(-15px)
+    }
+    to {
+        transform:translateY(15px)
+    }
+}
+/* ===== level-up effect (levelFx in battle.js): white flash, blue scene, stat panel ===== */
+#lvfl {
+    position:absolute;
+    left:0;
+    top:0;
+    width:968px;
+    height:440px;
+    background:#fff;
+    z-index:18;
+    pointer-events:none
+}
+#lvbg {
+    position:absolute;
+    left:0;
+    top:0;
+    width:968px;
+    height:400px;
+    overflow:hidden;
+    pointer-events:none;
+    background:linear-gradient(90deg,#27a0ff 0,#27a0ff 2%,#19e3ff 3.2%,#19e3ff 6.5%,#fff 7.6%,#fff 27%,#c9fbff 29%,#27d8ff 31%,#0b57ff 36%,#0a2cf0 42%,rgba(10,26,220,0) 55%),
+ repeating-linear-gradient(90deg,#0614d6 0 46px,#0a1fe0 46px 58px,#040fc4 58px 150px,#0a28ff 150px 154px,#040fc4 154px 230px)
+}
+#lvbg i {
+    position:absolute;
+    display:block
+}
+#lvbg .lb {
+    bottom:-70px;
+    clip-path:polygon(0 14%,100% 0,100% 100%,0 100%);
+    background:linear-gradient(180deg,rgba(60,90,255,.85),rgba(20,50,230,.55) 60%,rgba(10,30,200,.35));
+    animation:lvr linear infinite
+}
+#lvbg .lb.c {
+    background:linear-gradient(180deg,rgba(170,248,255,.95),rgba(50,160,255,.75) 55%,rgba(25,100,255,.5))
+}
+#lvbg .lo {
+    width:44px;
+    height:96px;
+    margin:-48px 0 0 -22px;
+    border-radius:50%;
+    border:4px solid rgba(190,250,255,.65);
+    background:radial-gradient(ellipse,rgba(235,255,255,.95) 0,rgba(110,235,255,.6) 45%,rgba(110,235,255,.1) 75%);
+    box-shadow:0 0 14px rgba(120,240,255,.8);
+    animation:lvr linear infinite
+}
+#lvbg .ls {
+    width:14px;
+    height:14px;
+    animation:lvs ease-in-out infinite
+}
+#lvbg .ls:before,#lvbg .ls:after {
+    content:"";
+    position:absolute;
+    background:#fff;
+    border-radius:1px
+}
+#lvbg .ls:before {
+    left:6px;
+    top:0;
+    width:2px;
+    height:14px
+}
+#lvbg .ls:after {
+    left:0;
+    top:6px;
+    width:14px;
+    height:2px
+}
+@keyframes lvr {
+    from {
+        transform:translateY(520px)
+    }
+    to {
+        transform:translateY(-560px)
+    }
+}
+@keyframes lvs {
+    0% {
+        opacity:0;
+        transform:translateY(40px)
+    }
+    30% {
+        opacity:1
+    }
+    100% {
+        opacity:0;
+        transform:translateY(-110px)
+    }
+}
+#lvst {
+    position:absolute;
+    left:731px;
+    top:25px;
+    width:252px;
+    box-sizing:border-box;
+    padding:12px 25px 12px 12px;
+    background:#ffc08a;
+    border:5px solid #000;
+    border-radius:16px;
+    z-index:12;
+    pointer-events:none;
+    transform:translateX(290px);
+    font:700 20px Ubuntu,Fredoka,sans-serif;
+    color:#000
+}
+#lvst div {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    height:31px;
+    margin-bottom:5px;
+    padding:0 10px 0 8px;
+    background:#fff;
+    border-radius:9px;
+    white-space:nowrap
+}
+#lvst div:last-child {
+    margin-bottom:0
+}
+#lvst span {
+    text-shadow:1.5px 1.5px 0 #9a9a9a
+}
+/* level-up background = the supplied picture (2058x800 file shown at 1029x400 = sharp), scrolling up: one full loop = 2 picture heights (800px) in 1.3s */
+#lvbg {
+    background:#0614d6
+}
+#lvbg .lvs {
+    position:absolute;
+    left:-30px;
+    top:0;
+    width:1029px;
+    height:1600px;
+    will-change:transform;
+    backface-visibility:hidden;
+    animation:lvup 1.3s linear infinite
+}
+#lvbg .lvs img {
+    display:block;
+    width:1029px;
+    height:400px;
+    max-width:none;
+    image-rendering:auto
+}
+#lvbg .lvs img.fl2 {
+    transform:scaleY(-1)
+}
+@keyframes lvup {
+    from {
+        transform:translate3d(0,0,0)
+    }
+    to {
+        transform:translate3d(0,-800px,0)
+    }
+}
+/* Switch screen: the 'Out' tab sits on the row of the Morty that is in the fight (not always on the first row) */
+.lst.tm .it {
+    position:relative
+}
+.lst.tm .it .outt {
+    left:-29px;
+    top:-3px;
+    height:calc(100% + 6px)!important
+}
